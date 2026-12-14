@@ -1368,8 +1368,20 @@ button:disabled {
   padding: 0 16px;
 }
 
+.is-compact .footer-end,
+.is-compact .refresh-status {
+  min-width: 0;
+}
+
 .is-compact .refresh-warning {
+  min-width: 0;
   padding: 0 14px;
+}
+
+.is-compact .refresh-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Phones held upright: weather beside the clock, navigation on its own row. */
@@ -1395,4 +1407,120 @@ button:disabled {
   .is-compact .period {
     flex: 1;
   }
+}
+
+/* Agenda (the week view on small screens) */
+
+.agenda {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.agenda-day {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius-card);
+  background: var(--birch);
+  text-align: left;
+}
+
+.agenda-day.is-today {
+  box-shadow: inset 0 0 0 3px var(--ochre);
+}
+
+.agenda-date {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  width: 72px;
+  padding: 2px 4px 0;
+}
+
+.agenda-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--bark);
+}
+
+.agenda-num {
+  font-family: var(--font-numeral);
+  font-variation-settings: 'SOFT' 100;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.agenda-day.is-today .agenda-name {
+  color: var(--umber);
+}
+
+.agenda-day.is-today .agenda-num {
+  color: var(--ochre);
+  font-weight: 700;
+}
+
+.agenda-day.is-past .agenda-date {
+  opacity: 0.55;
+}
+
+.agenda-items {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agenda-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 10px;
+  border-left: 5px solid var(--feed);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--feed) 18%, var(--birch));
+}
+
+.agenda-item.is-allday {
+  border-left: 0;
+  padding-left: 15px;
+  background: color-mix(in oklab, var(--feed) var(--fill-strength), var(--birch));
+  color: var(--on-fill);
+}
+
+.agenda-item.is-done > *,
+.agenda-day.is-past .agenda-item > * {
+  opacity: 0.6;
+}
+
+.agenda-time {
+  flex-shrink: 0;
+  min-width: 4.6em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--bark);
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda-title {
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

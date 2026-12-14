@@ -1,6 +1,7 @@
 import { format, isSameDay, isSameMonth, isSameWeek } from 'date-fns';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ClientSettings } from '../shared/types';
+import { AgendaView } from './components/AgendaView';
 import { DayView } from './components/DayView';
 import { Header, ViewSwitch } from './components/Header';
 import { MonthView } from './components/MonthView';
@@ -133,7 +134,9 @@ function Calendar({ settings }: { settings: ClientSettings }) {
       <main className="main">
         <div className="calendar-area" {...swipe}>
           <div key={periodKey} className={`period-body slide-${motion}`}>
-            {view === 'week' ? (
+            {view === 'week' && compact ? (
+              <AgendaView days={days} now={now} events={allEvents} onOpenDay={openDay} />
+            ) : view === 'week' ? (
               <WeekView days={days} now={now} events={allEvents} onOpenDay={openDay} />
             ) : view === 'month' ? (
               <MonthView anchor={anchor} now={now} events={allEvents} weekStartsOn={ws} onOpenDay={openDay} />

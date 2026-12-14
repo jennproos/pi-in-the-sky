@@ -48,7 +48,7 @@ export function RefreshStatus(props: Props) {
       {message && (
         <button type="button" className="refresh-warning" onClick={props.onRetry} title="Tap to try again">
           <span className="warn-dot" aria-hidden="true" />
-          {message}
+          <span className="refresh-text">{message}</span>
         </button>
       )}
     </div>
