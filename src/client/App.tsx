@@ -147,7 +147,7 @@ function Calendar({ settings }: { settings: ClientSettings }) {
             ) : view === 'week' ? (
               <WeekView days={days} now={now} events={allEvents} onOpenDay={openDay} />
             ) : view === 'month' ? (
-              <MonthView anchor={anchor} now={now} events={allEvents} weekStartsOn={ws} onOpenDay={openDay} />
+              <MonthView anchor={anchor} now={now} events={allEvents} weekStartsOn={ws} onOpenDay={openDay} compact={compact} />
             ) : (
               <DayView
                 day={anchor}

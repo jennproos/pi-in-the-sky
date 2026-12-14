@@ -1,5 +1,5 @@
 import { addHours, isSameDay, startOfDay } from 'date-fns';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { CalendarEvent } from '../../shared/types';
 import { eventEnd, eventStart, formatTime } from '../lib/dates';
 import { layoutDay } from '../lib/dayLayout';
@@ -24,10 +24,23 @@ export function DayView({ day, now, events, startHour, endHour }: Props) {
   const showNow = isSameDay(day, now) && now >= ws && now < we;
   const nowTop = (now.getTime() - ws.getTime()) / (we.getTime() - ws.getTime());
   const sideEmpty = allDay.length + earlier.length + later.length === 0;
+  const ref = useRef<HTMLDivElement>(null);
+  const dayId = day.toDateString();
+  const hasPlaced = placed.length > 0;
+
+  // On small screens the grid scrolls; open it at the current time or the first event.
+  // (On the wall nothing scrolls, so this does nothing.)
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box || box.scrollHeight <= box.clientHeight) return;
+    const target = box.querySelector<HTMLElement>('.now-line') ?? box.querySelector<HTMLElement>('.event.placed');
+    box.scrollTop = target ? target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 48 : 0;
+    // Only when the day changes or its events first arrive, not on every refresh.
+  }, [dayId, hasPlaced]);
 
   return (
     <div className={`dayview${sideEmpty ? ' no-side' : ''}`}>
-      <div className="grid">
+      <div ref={ref} className="grid" style={{ '--hours': endHour - startHour } as CSSProperties}>
         <div className="grid-hours" aria-hidden="true">
           {hours.map((h) => (
             <div key={h.getTime()} className="grid-hour">

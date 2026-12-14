@@ -1,7 +1,7 @@
 import { format, isBefore, isSameDay, isSameMonth, startOfDay } from 'date-fns';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CalendarEvent } from '../../shared/types';
-import { dayKey, eventEnd, eventStart, formatTime, monthWeeks } from '../lib/dates';
+import { dayKey, eventEnd, eventsForDay, eventStart, formatTime, monthWeeks } from '../lib/dates';
 import { layoutMonthWeek } from '../lib/monthLayout';
 
 interface Props {
@@ -10,7 +10,12 @@ interface Props {
   events: CalendarEvent[];
   weekStartsOn: 0 | 1;
   onOpenDay: (day: Date) => void;
+  /** Small screens: a dot per event instead of titles. */
+  compact?: boolean;
 }
+
+/** Most dots shown in a day on small screens; more shows a "+". */
+const MAX_DOTS = 4;
 
 /** Height of the date numeral line, and of each event line below it (px). */
 const HEAD = 46;
@@ -18,7 +23,7 @@ const LANE = 34;
 const LANE_GAP = 4;
 const BOTTOM_PAD = 6;
 
-export function MonthView({ anchor, now, events, weekStartsOn, onOpenDay }: Props) {
+export function MonthView({ anchor, now, events, weekStartsOn, onOpenDay, compact = false }: Props) {
   const weeks = useMemo(() => monthWeeks(anchor, weekStartsOn), [anchor, weekStartsOn]);
   const rowRef = useRef<HTMLDivElement>(null);
   const [lanes, setLanes] = useState(2);
@@ -35,9 +40,50 @@ export function MonthView({ anchor, now, events, weekStartsOn, onOpenDay }: Prop
     const ro = new ResizeObserver(measure);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [weeks.length]);
+  }, [weeks.length, compact]);
 
   const today = startOfDay(now);
+
+  if (compact) {
+    return (
+      <div className="month is-dots" style={{ gridTemplateRows: `auto repeat(${weeks.length}, minmax(0, 1fr))` }}>
+        <div className="month-weekdays" aria-hidden="true">
+          {weeks[0]!.map((d) => (
+            <span key={d.getDay()}>{format(d, 'EEE')}</span>
+          ))}
+        </div>
+        {weeks.map((days) => (
+          <div key={dayKey(days[0]!)} className="month-week">
+            {days.map((d) => {
+              const items = eventsForDay(events, d);
+              return (
+                <button
+                  key={dayKey(d)}
+                  type="button"
+                  className={[
+                    'month-day',
+                    isSameDay(d, now) ? 'is-today' : '',
+                    isSameMonth(d, anchor) ? '' : 'is-outside',
+                    isBefore(d, today) ? 'is-past' : '',
+                  ].join(' ')}
+                  onClick={() => onOpenDay(d)}
+                  aria-label={`Open ${format(d, 'EEEE, MMMM d')}, ${items.length} ${items.length === 1 ? 'event' : 'events'}`}
+                >
+                  <span className="month-num">{format(d, 'd')}</span>
+                  <span className="month-dots" aria-hidden="true">
+                    {items.slice(0, MAX_DOTS).map((e) => (
+                      <span key={e.id} className="month-dot" style={{ '--feed': e.color } as CSSProperties} />
+                    ))}
+                    {items.length > MAX_DOTS && <span className="month-plus">+</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    );
+  }
   const rows = `${HEAD}px repeat(${lanes}, ${LANE}px) minmax(0, 1fr)`;
 
   return (
