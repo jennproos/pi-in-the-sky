@@ -38,6 +38,9 @@ function Calendar({ settings }: { settings: ClientSettings }) {
   const weather = useWeather();
   const todos = useTodos();
   const [pickingTheme, setPickingTheme] = useState(false);
+  /** Small screens show the calendar or the to-do list, not both. */
+  const [pane, setPane] = useState<'calendar' | 'todo'>('calendar');
+  const showTodo = compact && pane === 'todo';
   const display = useDisplay(settings, now, pickingTheme);
   const closeThemePicker = useCallback(() => setPickingTheme(false), []);
   useReloadOnDeploy();
@@ -87,12 +90,14 @@ function Calendar({ settings }: { settings: ClientSettings }) {
 
   const openDay = useCallback((day: Date) => {
     setMotion('none');
+    setPane('calendar');
     setAnchor(day);
     setView('day');
   }, []);
 
   const changeView = useCallback((v: View) => {
     setMotion('none');
+    setPane('calendar');
     setView(v);
   }, []);
 
@@ -104,6 +109,7 @@ function Calendar({ settings }: { settings: ClientSettings }) {
       setAnchor(new Date());
       setResetCount((n) => n + 1);
       setPickingTheme(false);
+      setPane('calendar');
     },
     dayKey(now),
   );
@@ -113,6 +119,7 @@ function Calendar({ settings }: { settings: ClientSettings }) {
     if (now.getHours() === 3 && now.getMinutes() === 0) window.location.reload();
   }, [now]);
 
+  const openTodos = todos.todos.filter((t) => !t.done).length;
   const swipe = useSwipe((dir) => go(dir === 'left' ? 1 : -1));
   const periodKey =
     view === 'week' ? `w${dayKey(days[0]!)}` : view === 'month' ? `m${format(anchor, 'yyyy-MM')}` : `d${dayKey(anchor)}`;
@@ -130,9 +137,10 @@ function Calendar({ settings }: { settings: ClientSettings }) {
         onNext={() => go(1)}
         onToday={goToday}
         compact={compact}
+        navHidden={showTodo}
       />
       <main className="main">
-        <div className="calendar-area" {...swipe}>
+        <div className={`calendar-area${showTodo ? ' is-hidden' : ''}`} {...swipe}>
           <div key={periodKey} className={`period-body slide-${motion}`}>
             {view === 'week' && compact ? (
               <AgendaView days={days} now={now} events={allEvents} onOpenDay={openDay} />
@@ -151,10 +159,22 @@ function Calendar({ settings }: { settings: ClientSettings }) {
             )}
           </div>
         </div>
-        <TodoPanel key={resetCount} people={display.people} state={todos} keyboard="onscreen" />
+        <TodoPanel
+          key={resetCount}
+          people={display.people}
+          state={todos}
+          keyboard="onscreen"
+          className={compact && !showTodo ? 'is-hidden' : ''}
+        />
       </main>
       <footer className="footer">
-        {compact && <ViewSwitch view={view} onChange={changeView} />}
+        {compact && (
+          <ViewSwitch
+            view={view}
+            onChange={changeView}
+            todo={{ active: showTodo, open: openTodos, onSelect: () => setPane('todo') }}
+          />
+        )}
         <ul className="legend">
           {settings.feeds.map((f) => (
             <li

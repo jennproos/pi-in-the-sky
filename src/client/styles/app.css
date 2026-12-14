@@ -1524,3 +1524,164 @@ button:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Calendar or to-do list, one at a time */
+
+.is-compact .main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.is-compact .is-hidden {
+  display: none;
+}
+
+.is-compact .header-nav.is-hidden {
+  display: flex;
+  visibility: hidden;
+}
+
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--lichen);
+  color: var(--umber);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.is-compact .todo-panel {
+  padding: 10px 12px 8px;
+}
+
+.is-compact .todo-filter {
+  padding-bottom: 6px;
+}
+
+.is-compact .todo-check {
+  width: 48px;
+}
+
+.is-compact .todo-check svg {
+  width: 30px;
+  height: 30px;
+}
+
+.is-compact .todo-body {
+  padding: 6px 4px 6px 2px;
+}
+
+.is-compact .badge {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+/* Sheets (to-do editor, theme picker) must fit 480px tall with the keyboard. */
+
+.is-compact .sheet {
+  gap: 8px;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 10px 12px 8px;
+}
+
+.is-compact .sheet-input {
+  min-height: 48px;
+  padding: 6px 14px;
+  border-width: 2px;
+  font-size: var(--text-md);
+}
+
+.is-compact .sheet-people {
+  gap: 8px;
+}
+
+.is-compact .person-toggle,
+.is-compact .sheet-button {
+  padding: 0 18px;
+}
+
+.is-compact .person-toggle {
+  border-width: 2px;
+}
+
+.is-compact .osk {
+  gap: 5px;
+  padding: 6px;
+}
+
+.is-compact .osk-row {
+  gap: 5px;
+}
+
+.is-compact .osk-key {
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  font-size: 20px;
+  border-radius: 8px;
+}
+
+.is-compact .osk-wide {
+  font-size: 18px;
+}
+
+.is-compact .osk-space,
+.is-compact .osk-enter {
+  font-size: var(--text-sm);
+}
+
+.is-compact .theme-grid {
+  gap: 8px;
+}
+
+.is-compact .theme-tile {
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-width: 2px;
+}
+
+.is-compact .theme-preview-col {
+  width: 44px;
+  padding: 5px;
+  gap: 4px;
+}
+
+.is-compact .theme-preview-control {
+  width: 16px;
+  height: 16px;
+}
+
+.is-compact .theme-switch {
+  width: 56px;
+  height: 32px;
+}
+
+.is-compact .theme-switch::after {
+  width: 24px;
+  height: 24px;
+}
+
+.is-compact .theme-toggle[aria-checked='true'] .theme-switch::after {
+  transform: translateX(24px);
+}
+
+@media (max-width: 600px) {
+  .is-compact .theme-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

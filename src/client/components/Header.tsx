@@ -15,6 +15,8 @@ interface HeaderProps {
   onToday: () => void;
   /** Small screen: shorter date, smaller weather, and the view switch moves to the footer. */
   compact: boolean;
+  /** Hide the period navigation (the to-do list is showing instead). */
+  navHidden?: boolean;
 }
 
 const VIEWS = [
@@ -35,7 +37,7 @@ export function Header(p: HeaderProps) {
         <div className="header-date">{format(p.now, p.compact ? 'EEE, MMM d' : 'EEEE, MMMM d')}</div>
       </div>
 
-      <nav className="header-nav" aria-label="Calendar navigation">
+      <nav className={`header-nav${p.navHidden ? ' is-hidden' : ''}`} aria-label="Calendar navigation" aria-hidden={p.navHidden || undefined}>
         <button type="button" className="icon-button" onClick={p.onPrev} aria-label={`Previous ${p.view}`}>
           <Chevron dir="left" />
         </button>
@@ -71,14 +73,27 @@ export function Header(p: HeaderProps) {
   );
 }
 
-export function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+interface ViewSwitchProps {
+  view: View;
+  onChange: (v: View) => void;
+  /** Small screens add a To do tab here, since the list no longer fits beside the calendar. */
+  todo?: { active: boolean; open: number; onSelect: () => void };
+}
+
+export function ViewSwitch({ view, onChange, todo }: ViewSwitchProps) {
   return (
     <div className="segmented" role="group" aria-label="View">
       {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)}>
+        <button key={v} type="button" aria-pressed={view === v && !todo?.active} onClick={() => onChange(v)}>
           {label}
         </button>
       ))}
+      {todo && (
+        <button type="button" aria-pressed={todo.active} onClick={todo.onSelect}>
+          To do
+          {todo.open > 0 && <span className="tab-count">{todo.open}</span>}
+        </button>
+      )}
     </div>
   );
 }
