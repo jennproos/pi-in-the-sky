@@ -51,6 +51,13 @@ describe('client date helpers', () => {
     expect(periodLabel('week', new Date(2026, 10, 30), 0)).toBe('Nov 29 – Dec 5');
     expect(periodLabel('week', sat, 0)).toBe('November 15 – 21');
   });
+
+  it('abbreviates labels for small screens', () => {
+    expect(periodLabel('week', sat, 0, true)).toBe('Nov 15 – 21');
+    expect(periodLabel('week', new Date(2026, 11, 30), 0, true)).toBe('Dec 27 – Jan 2');
+    expect(periodLabel('day', sat, 0, true)).toBe('Sat, Nov 21');
+    expect(periodLabel('month', sat, 0, true)).toBe('November 2026');
+  });
 });
 
 describe('layoutDay', () => {

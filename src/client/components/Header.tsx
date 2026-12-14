@@ -13,6 +13,8 @@ interface HeaderProps {
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  /** Small screen: shorter date, smaller weather, and the view switch moves to the footer. */
+  compact: boolean;
 }
 
 const VIEWS = [
@@ -30,7 +32,7 @@ export function Header(p: HeaderProps) {
           {clock.time}
           <span className="clock-period">{clock.period}</span>
         </div>
-        <div className="header-date">{format(p.now, 'EEEE, MMMM d')}</div>
+        <div className="header-date">{format(p.now, p.compact ? 'EEE, MMM d' : 'EEEE, MMMM d')}</div>
       </div>
 
       <nav className="header-nav" aria-label="Calendar navigation">
@@ -44,23 +46,17 @@ export function Header(p: HeaderProps) {
         <button type="button" className="text-button" onClick={p.onToday} disabled={p.isCurrentPeriod}>
           Today
         </button>
-        <div className="segmented" role="group" aria-label="View">
-          {VIEWS.map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={p.view === v} onClick={() => p.onViewChange(v)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        {!p.compact && <ViewSwitch view={p.view} onChange={p.onViewChange} />}
       </nav>
 
       <div className="header-weather">
         {p.weather ? (
           <>
-            <WeatherIcon code={p.weather.weatherCode} isDay={p.weather.isDay} size={72} />
+            <WeatherIcon code={p.weather.weatherCode} isDay={p.weather.isDay} size={p.compact ? 40 : 72} />
             <div>
               <div className="temp">{p.weather.temperature}°</div>
               <div className="weather-detail">
-                {p.weather.description}
+                <span className="weather-desc">{p.weather.description}</span>
                 {p.weather.high !== null && p.weather.low !== null && (
                   <span className="hilo">
                     {p.weather.high}° / {p.weather.low}°
@@ -72,6 +68,18 @@ export function Header(p: HeaderProps) {
         ) : null}
       </div>
     </header>
+  );
+}
+
+export function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  return (
+    <div className="segmented" role="group" aria-label="View">
+      {VIEWS.map(([v, label]) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)}>
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 

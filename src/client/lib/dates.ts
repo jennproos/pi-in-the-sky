@@ -109,13 +109,14 @@ export function timeLabel(e: CalendarEvent, day: Date, compact = false): string 
   return 'All day';
 }
 
-export function periodLabel(view: View, anchor: Date, weekStartsOn: 0 | 1): string {
-  if (view === 'day') return format(anchor, 'EEEE, MMMM d');
+/** `short` abbreviates names for small screens ("Mon, Dec 14", "Dec 13 – 19"). */
+export function periodLabel(view: View, anchor: Date, weekStartsOn: 0 | 1, short = false): string {
+  if (view === 'day') return format(anchor, short ? 'EEE, MMM d' : 'EEEE, MMMM d');
   if (view === 'month') return format(anchor, 'MMMM yyyy');
   const days = weekDays(anchor, weekStartsOn);
   const first = days[0]!;
   const last = days[6]!;
-  if (first.getMonth() === last.getMonth()) return `${format(first, 'MMMM d')} – ${format(last, 'd')}`;
-  if (first.getFullYear() === last.getFullYear()) return `${format(first, 'MMM d')} – ${format(last, 'MMM d')}`;
+  if (first.getMonth() === last.getMonth()) return `${format(first, short ? 'MMM d' : 'MMMM d')} – ${format(last, 'd')}`;
+  if (short || first.getFullYear() === last.getFullYear()) return `${format(first, 'MMM d')} – ${format(last, 'MMM d')}`;
   return `${format(first, 'MMM d, yyyy')} – ${format(last, 'MMM d, yyyy')}`;
 }

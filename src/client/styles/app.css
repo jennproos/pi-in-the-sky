@@ -1279,3 +1279,120 @@ button:disabled {
 .month-item.is-outside {
   opacity: 0.4;
 }
+
+/* Compact layout ---------------------------------------------------------
+ * Small screens (800×480 test display, phones): see useCompact. Smaller type and
+ * spacing; touch targets stay at least 48px.
+ */
+
+.app.is-compact {
+  --text-sm: 15px;
+  --text-md: 18px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --touch: 48px;
+  --gutter: 10px;
+  --radius-col: 14px;
+  --radius-card: 8px;
+  font-size: var(--text-md);
+  gap: 8px;
+  padding: 8px var(--gutter) 6px;
+}
+
+.is-compact .header {
+  gap: 8px;
+}
+
+.is-compact .header-now {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-left: 4px;
+}
+
+.is-compact .clock {
+  font-size: 40px;
+}
+
+.is-compact .clock-period {
+  font-size: var(--text-sm);
+  margin-left: 4px;
+}
+
+.is-compact .header-date {
+  font-size: var(--text-sm);
+}
+
+.is-compact .header-nav {
+  min-width: 0;
+  gap: 2px;
+}
+
+.is-compact .period {
+  min-width: 0;
+  font-size: var(--text-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.is-compact .text-button {
+  padding: 0 16px;
+  margin: 0 0 0 6px;
+}
+
+.is-compact .header-weather {
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.is-compact .temp {
+  font-size: 34px;
+}
+
+.is-compact .weather-desc {
+  display: none;
+}
+
+.is-compact .footer {
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.is-compact .legend {
+  display: none;
+}
+
+.is-compact .segmented button {
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.is-compact .refresh-warning {
+  padding: 0 14px;
+}
+
+/* Phones held upright: weather beside the clock, navigation on its own row. */
+@media (max-width: 600px) {
+  .is-compact .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'now weather' 'nav nav';
+  }
+
+  .is-compact .header-now {
+    grid-area: now;
+  }
+
+  .is-compact .header-weather {
+    grid-area: weather;
+  }
+
+  .is-compact .header-nav {
+    grid-area: nav;
+    justify-self: stretch;
+  }
+
+  .is-compact .period {
+    flex: 1;
+  }
+}

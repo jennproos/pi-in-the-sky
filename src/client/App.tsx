@@ -2,12 +2,13 @@ import { format, isSameDay, isSameMonth, isSameWeek } from 'date-fns';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ClientSettings } from '../shared/types';
 import { DayView } from './components/DayView';
-import { Header } from './components/Header';
+import { Header, ViewSwitch } from './components/Header';
 import { MonthView } from './components/MonthView';
 import { RefreshStatus } from './components/RefreshStatus';
 import { ThemePicker } from './components/ThemePicker';
 import { TodoPanel } from './components/TodoPanel';
 import { WeekView } from './components/WeekView';
+import { useCompact } from './hooks/useCompact';
 import { useDisplay } from './hooks/useDisplay';
 import { useEvents } from './hooks/useEvents';
 import { useIdleReset } from './hooks/useIdleReset';
@@ -32,6 +33,7 @@ export function App() {
 
 function Calendar({ settings }: { settings: ClientSettings }) {
   const now = useNow();
+  const compact = useCompact();
   const weather = useWeather();
   const todos = useTodos();
   const [pickingTheme, setPickingTheme] = useState(false);
@@ -115,17 +117,18 @@ function Calendar({ settings }: { settings: ClientSettings }) {
     view === 'week' ? `w${dayKey(days[0]!)}` : view === 'month' ? `m${format(anchor, 'yyyy-MM')}` : `d${dayKey(anchor)}`;
 
   return (
-    <div className="app">
+    <div className={`app${compact ? ' is-compact' : ''}`}>
       <Header
         now={now}
         weather={weather}
         view={view}
-        period={periodLabel(view, anchor, ws)}
+        period={periodLabel(view, anchor, ws, compact)}
         isCurrentPeriod={isCurrentPeriod}
         onViewChange={changeView}
         onPrev={() => go(-1)}
         onNext={() => go(1)}
         onToday={goToday}
+        compact={compact}
       />
       <main className="main">
         <div className="calendar-area" {...swipe}>
@@ -148,6 +151,7 @@ function Calendar({ settings }: { settings: ClientSettings }) {
         <TodoPanel key={resetCount} people={display.people} state={todos} keyboard="onscreen" />
       </main>
       <footer className="footer">
+        {compact && <ViewSwitch view={view} onChange={changeView} />}
         <ul className="legend">
           {settings.feeds.map((f) => (
             <li
